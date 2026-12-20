@@ -181,11 +181,11 @@ function renderDay(){
   $('#dayList').innerHTML=list.map(({c,i})=>{
     const isCur=cur&&view===t&&c.name===cur.name&&c.start===cur.start&&c.end===cur.end;
     return `<div class="cl ${isCur?'cur':''} ${valid(c)?'':'invalid'}">
-      <input class="tm" data-i="${i}" data-f="start" value="${esc(c.start)}" placeholder="09:00" title="start (24h)">
-      <input class="tm" data-i="${i}" data-f="end" value="${esc(c.end)}" placeholder="10:00" title="end (24h)">
-      <input class="nm" data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="Subject">
-      <input class="rm" data-i="${i}" data-f="room" value="${esc(c.room||'')}" placeholder="Room (optional)">
-      <button class="del" data-del="${i}" title="remove">&times;</button>
+      <input class="tm" data-i="${i}" data-f="start" aria-label="Start time" value="${esc(c.start)}" placeholder="09:00" title="start (24h)">
+      <input class="tm" data-i="${i}" data-f="end" aria-label="End time" value="${esc(c.end)}" placeholder="10:00" title="end (24h)">
+      <input class="nm" data-i="${i}" data-f="name" aria-label="Subject name" value="${esc(c.name)}" placeholder="Subject">
+      <input class="rm" data-i="${i}" data-f="room" aria-label="Room (optional)" value="${esc(c.room||'')}" placeholder="Room (optional)">
+      <button class="del" data-del="${i}" title="remove" aria-label="Remove class">&times;</button>
     </div>`;}).join('');
 }
 function renderAll(){renderTabs();renderDay();save();}
