@@ -223,6 +223,10 @@ $('#sampleBtn').onclick=()=>{
 };
 $('#clearBtn').onclick=()=>{if(state.classes.length&&confirm('Remove every class from the timetable?')){state.classes=[];renderAll();renderHero();}};
 
+function clock(t){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(t);
+  return !!m&&Number(m[1])<=23&&Number(m[2])<=59;
+}
 function cleanImport(data){
   if(!data||!Array.isArray(data.classes))throw Error('No timetable found in that file.');
   const out=[];
@@ -233,7 +237,8 @@ function cleanImport(data){
       start=String(c.start||'').trim(),end=String(c.end||'').trim();
     if(!Number.isInteger(day)||day<0||day>6)throw Error('A class in that file has no valid day.');
     if(!name)throw Error('A class in that file has no subject name.');
-    if(!/^\d{1,2}:\d{2}$/.test(start)||!/^\d{1,2}:\d{2}$/.test(end))throw Error('A class in that file has an unreadable time.');
+    if(!clock(start)||!clock(end))throw Error('A class in that file has a time that is not a real clock time.');
+    if(toMin(end)<=toMin(start))throw Error('A class in that file ends before it starts.');
     out.push({day,name,room,start,end});
   }
   return out;
