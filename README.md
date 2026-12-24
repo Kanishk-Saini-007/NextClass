@@ -12,7 +12,7 @@ Know what class you are in, what is next, and exactly how long until it starts.
   - After the last class of the day it rolls over to the next day that has one.
 - Day tabs (Mon-Sun) to browse and edit the whole week; today is marked.
 - Classes are edited inline: start time, end time, subject, room. Invalid times (missing or end before start) are ignored by the schedule and highlighted.
-- A sample week button to try it out, and a clear button to start over.
+- A sample week button to try it out, a clear button to start over, and an export/import JSON backup so a timetable survives a new browser or a cleared cache.
 
 ## Why
 

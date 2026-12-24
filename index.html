@@ -82,6 +82,9 @@ footer{color:var(--mut);font-size:13px;margin-top:26px;padding-top:14px;border-t
   <button class="act" id="addBtn">+ Add a class</button>
   <button class="ghost" id="sampleBtn">Load a sample week</button>
   <button class="ghost" id="clearBtn">Clear everything</button>
+  <button class="ghost" id="exportBtn">Export backup</button>
+  <button class="ghost" id="importBtn">Import backup</button>
+  <input type="file" id="file" accept="application/json,.json" hidden>
 </div>
 
 <footer>
@@ -219,6 +222,43 @@ $('#sampleBtn').onclick=()=>{
   renderAll();
 };
 $('#clearBtn').onclick=()=>{if(state.classes.length&&confirm('Remove every class from the timetable?')){state.classes=[];renderAll();renderHero();}};
+
+function cleanImport(data){
+  if(!data||!Array.isArray(data.classes))throw Error('No timetable found in that file.');
+  const out=[];
+  for(const c of data.classes){
+    if(!c)throw Error('A class in that file is unreadable.');
+    const day=Number(c.day),name=String(c.name||'').trim().slice(0,60),
+      room=String(c.room||'').trim().slice(0,30),
+      start=String(c.start||'').trim(),end=String(c.end||'').trim();
+    if(!Number.isInteger(day)||day<0||day>6)throw Error('A class in that file has no valid day.');
+    if(!name)throw Error('A class in that file has no subject name.');
+    if(!/^\d{1,2}:\d{2}$/.test(start)||!/^\d{1,2}:\d{2}$/.test(end))throw Error('A class in that file has an unreadable time.');
+    out.push({day,name,room,start,end});
+  }
+  return out;
+}
+$('#exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:1,classes:state.classes},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='nextclass-backup.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('#importBtn').onclick=()=>$('#file').click();
+$('#file').onchange=()=>{
+  const f=$('#file').files[0];if(!f)return;
+  if(f.size>2000000){alert('That file is larger than 2 MB. Choose a NextClass backup.');$('#file').value='';return;}
+  const r=new FileReader();
+  r.onload=()=>{
+    let classes;
+    try{classes=cleanImport(JSON.parse(r.result));}
+    catch(err){alert('That file could not be read: '+err.message);$('#file').value='';return;}
+    if(!confirm('Replace your timetable with '+classes.length+' classes from this backup?')){$('#file').value='';return;}
+    state.classes=classes;renderAll();renderHero();
+    $('#file').value='';
+  };
+  r.readAsText(f);
+};
 
 function tick(){
   const d=new Date();
